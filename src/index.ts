@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { ApiError, Format, GetTranscriptClient, TaskStatus } from "./api.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const MAX_OUTPUT_CHARS = 200_000;
 const POLL_MS = Number(process.env.GETTRANSCRIPT_POLL_MS || 3000);
 
