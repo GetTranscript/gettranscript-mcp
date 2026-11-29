@@ -30,7 +30,16 @@ claude mcp add gettranscript --env GETTRANSCRIPT_API_KEY=your_key -- npx -y gett
 
 ### Claude Desktop
 
-Open `claude_desktop_config.json` (create it if it doesn't exist) — on Windows press Win+R and enter `%APPDATA%\Claude`, on macOS it's in `~/Library/Application Support/Claude/`. Add the block below, save, then fully quit and reopen Claude Desktop:
+Add the block below to `claude_desktop_config.json` (create the file if it doesn't exist), save, then fully quit Claude Desktop (including the tray icon) and reopen it.
+
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows:** the folder depends on the app version (`%APPDATA%\Claude`, or a `Claude-Data` / `Packages` folder under `%LOCALAPPDATA%` for newer builds). The quickest way to find the file is PowerShell:
+
+  ```powershell
+  Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA -Recurse -Filter claude_desktop_config.json -ErrorAction SilentlyContinue | Select-Object FullName
+  ```
+
+  If the file already has other settings, add `"mcpServers": { ... },` right after the first `{` and keep the rest.
 
 ```json
 {
@@ -90,11 +99,16 @@ VS Code asks for your API key when the server starts and stores it securely. Or 
 | `get_job` | Check a job that was still running when `get_transcripts` stopped waiting, and get its transcripts. |
 | `list_jobs` | Your recent jobs with status and video counts. |
 
-Common options: `format` (`txt` default, `md`, `json`, `srt`, `vtt`, `csv`) and `timestamps` (default `false`). `get_transcripts` also takes `wait_seconds` (default 120): large batches can take a few minutes, and if the time runs out you get a `job_id` to check later.
+Common options: `format` (`txt` default, `md`, `json`, `srt`, `vtt`, `csv`), `timestamps` (default `false`) and `save_to`.
+
+**`save_to`** — a folder on your computer (for example `~/Downloads`). The server writes the transcript file there and returns only the file path, its size and a short preview. This is much faster than returning a long transcript into the chat, so ask for it whenever you want a file, or for long videos and batches. A batch is saved as one file; existing files are never overwritten.
+
+ `get_transcripts` also takes `wait_seconds` (default 120): large batches can take a few minutes, and if the time runs out you get a `job_id` to check later.
 
 ### Example prompts
 
-- *"Get the transcript of https://youtu.be/dQw4w9WgXcQ and summarize it in five bullet points."*
+- *"Get the transcript of https://www.youtube.com/watch?v=&lt;video-id&gt; and summarize it in five bullet points."*
+- *"Save the transcripts of these 20 videos as Markdown to ~/Downloads/research."*
 - *"Here are 30 conference talks — get all their transcripts and list the tools each speaker mentions."*
 - *"Fetch transcripts for these videos as Markdown and build a FAQ from them."*
 
