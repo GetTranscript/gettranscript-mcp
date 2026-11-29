@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.GetTranscript/gettranscript-mcp",
+  "title": "GetTranscript",
+  "description": "YouTube transcripts for one video or up to 100 at once, via the GetTranscript API.",
+  "websiteUrl": "https://gettranscript.app/documentation",
+  "repository": {
+    "url": "https://github.com/GetTranscript/gettranscript-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "gettranscript-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "GETTRANSCRIPT_API_KEY",
+          "description": "Your GetTranscript API key (create one at https://gettranscript.app/api-keys)",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "GETTRANSCRIPT_BASE_URL",
+          "description": "API base URL (default https://gettranscript.app)",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
