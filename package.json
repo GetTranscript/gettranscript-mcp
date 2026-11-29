@@ -1,0 +1,52 @@
+{
+  "name": "gettranscript-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for GetTranscript: YouTube transcripts for one video or up to 100 videos at once, for Claude, Cursor, VS Code and other MCP clients.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "youtube",
+    "transcript",
+    "youtube-transcript",
+    "captions",
+    "subtitles",
+    "bulk-transcripts",
+    "claude",
+    "cursor"
+  ],
+  "author": "GetTranscript (https://gettranscript.app)",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "bin": {
+    "gettranscript-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://gettranscript.app/documentation",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GetTranscript/gettranscript-mcp.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "bugs": {
+    "url": "https://github.com/GetTranscript/gettranscript-mcp/issues"
+  }
+}
