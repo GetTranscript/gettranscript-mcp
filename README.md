@@ -18,7 +18,9 @@ Most YouTube transcript MCP servers fetch a single video from your own IP and br
 
 ## Install
 
-The server runs with `npx` and reads the key from `GETTRANSCRIPT_API_KEY`.
+The server runs with `npx` and reads the key from `GETTRANSCRIPT_API_KEY`. It needs **[Node.js](https://nodejs.org) 18 or newer** on your computer (check with `node -v`).
+
+> Using ChatGPT or Claude in the browser? Those apps connect only to remote MCP servers by URL; a hosted GetTranscript endpoint is planned. Until then, use one of the desktop clients below.
 
 ### Claude Code
 
@@ -28,7 +30,7 @@ claude mcp add gettranscript --env GETTRANSCRIPT_API_KEY=your_key -- npx -y gett
 
 ### Claude Desktop
 
-Add to `claude_desktop_config.json`:
+Open **Settings → Developer → Edit Config** and add this to `claude_desktop_config.json`, then restart Claude Desktop:
 
 ```json
 {
@@ -44,7 +46,9 @@ Add to `claude_desktop_config.json`:
 
 ### Cursor
 
-Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project — keep it out of version control):
+[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=gettranscript&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImdldHRyYW5zY3JpcHQtbWNwIl0sImVudiI6eyJHRVRUUkFOU0NSSVBUX0FQSV9LRVkiOiJ5b3VyX2tleSJ9fQ%3D%3D)
+
+After installing, replace `your_key` with your API key in Cursor's MCP settings. Or add manually to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project — keep it out of version control):
 
 ```json
 {
@@ -60,7 +64,9 @@ Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project — keep it out 
 
 ### VS Code
 
-Add to `.vscode/mcp.json`:
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=gettranscript&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22gettranscript_api_key%22%2C%22description%22%3A%22GetTranscript%20API%20key%22%2C%22password%22%3Atrue%7D%5D&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22gettranscript-mcp%22%5D%2C%22env%22%3A%7B%22GETTRANSCRIPT_API_KEY%22%3A%22%24%7Binput%3Agettranscript_api_key%7D%22%7D%7D) [![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_Server-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=gettranscript&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22gettranscript_api_key%22%2C%22description%22%3A%22GetTranscript%20API%20key%22%2C%22password%22%3Atrue%7D%5D&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22gettranscript-mcp%22%5D%2C%22env%22%3A%7B%22GETTRANSCRIPT_API_KEY%22%3A%22%24%7Binput%3Agettranscript_api_key%7D%22%7D%7D&quality=insiders)
+
+VS Code asks for your API key when the server starts and stores it securely. Or add manually to `.vscode/mcp.json`:
 
 ```json
 {
