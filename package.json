@@ -1,6 +1,6 @@
 {
   "name": "gettranscript-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.GetTranscript/gettranscript-mcp",
   "description": "MCP server for GetTranscript: YouTube transcripts for one video or up to 100 videos at once, for Claude, Cursor, VS Code and other MCP clients.",
   "main": "dist/index.js",
