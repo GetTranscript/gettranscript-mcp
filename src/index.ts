@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { mkdir, stat, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import path from "node:path";
 import { z } from "zod";
 import { ApiError, Format, GetTranscriptClient, TaskStatus } from "./api.js";
 
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const MAX_OUTPUT_CHARS = 200_000;
 const POLL_MS = Number(process.env.GETTRANSCRIPT_POLL_MS || 3000);
+const PREVIEW_CHARS = 600;
 
 const apiKey = process.env.GETTRANSCRIPT_API_KEY || "";
 const client = new GetTranscriptClient(
@@ -35,6 +39,16 @@ const waitSchema = z
       "if the time runs out you get a job_id to check later with get_job.",
   );
 
+const saveToSchema = z
+  .string()
+  .min(1)
+  .optional()
+  .describe(
+    "Folder on the user's computer to save the transcript file to (e.g. ~/Downloads or C:\\Users\\me\\Documents). " +
+      "When set, the file is written there and only its path, size and a short preview are returned — much faster " +
+      "and lighter than returning the full text. Use it whenever the user wants a file, and for long videos or batches.",
+  );
+
 const server = new McpServer({ name: "gettranscript", version: VERSION });
 
 // ---------------------------------------------------------------- tools
@@ -50,10 +64,11 @@ server.registerTool(
       video: z.string().min(1).describe("YouTube URL or video ID"),
       format: formatSchema,
       timestamps: timestampsSchema,
+      save_to: saveToSchema,
     },
   },
-  async ({ video, format, timestamps }) =>
-    run(() => transcribe([video], format as Format, timestamps, 120)),
+  async ({ video, format, timestamps, save_to }) =>
+    run(() => transcribe([video], format as Format, timestamps, 120, save_to)),
 );
 
 server.registerTool(
@@ -74,10 +89,11 @@ server.registerTool(
       format: formatSchema,
       timestamps: timestampsSchema,
       wait_seconds: waitSchema,
+      save_to: saveToSchema,
     },
   },
-  async ({ videos, format, timestamps, wait_seconds }) =>
-    run(() => transcribe(dedupe(videos), format as Format, timestamps, wait_seconds)),
+  async ({ videos, format, timestamps, wait_seconds, save_to }) =>
+    run(() => transcribe(dedupe(videos), format as Format, timestamps, wait_seconds, save_to)),
 );
 
 server.registerTool(
@@ -92,10 +108,11 @@ server.registerTool(
       format: formatSchema,
       timestamps: timestampsSchema,
       wait_seconds: waitSchema.default(0),
+      save_to: saveToSchema,
     },
   },
-  async ({ job_id, format, timestamps, wait_seconds }) =>
-    run(() => finishJob(job_id, format as Format, timestamps, wait_seconds)),
+  async ({ job_id, format, timestamps, wait_seconds, save_to }) =>
+    run(() => finishJob(job_id, format as Format, timestamps, wait_seconds, save_to)),
 );
 
 server.registerTool(
@@ -114,12 +131,24 @@ server.registerTool(
 
 // ---------------------------------------------------------------- logic
 
-async function transcribe(videos: string[], format: Format, timestamps: boolean, waitSeconds: number) {
+async function transcribe(
+  videos: string[],
+  format: Format,
+  timestamps: boolean,
+  waitSeconds: number,
+  saveTo?: string,
+) {
   const jobId = await client.createJob(videos);
-  return finishJob(jobId, format, timestamps, waitSeconds);
+  return finishJob(jobId, format, timestamps, waitSeconds, saveTo);
 }
 
-async function finishJob(jobId: string, format: Format, timestamps: boolean, waitSeconds: number) {
+async function finishJob(
+  jobId: string,
+  format: Format,
+  timestamps: boolean,
+  waitSeconds: number,
+  saveTo?: string,
+) {
   const deadline = Date.now() + waitSeconds * 1000;
   let tasks: TaskStatus[] = await client.getStatus(jobId);
   while (!isDone(tasks) && Date.now() < deadline) {
@@ -134,7 +163,8 @@ async function finishJob(jobId: string, format: Format, timestamps: boolean, wai
   if (!isDone(tasks)) {
     return [
       `Job ${jobId} is still running: ${completed.length} done, ${failed.length} failed, ${pending} in progress (of ${tasks.length}).`,
-      `Call get_job with job_id "${jobId}" in a minute to get the transcripts.`,
+      `Call get_job with job_id "${jobId}" in a minute to get the transcripts` +
+        (saveTo ? ` (pass the same save_to to save the file).` : "."),
     ].join("\n");
   }
 
@@ -148,7 +178,21 @@ async function finishJob(jobId: string, format: Format, timestamps: boolean, wai
       "Failed videos:\n" + failed.map((t) => `- ${t.video_id}: ${t.error || "unknown error"}`).join("\n"),
     );
   }
-  if (completed.length) {
+  if (completed.length && saveTo) {
+    const body = await client.download(jobId, format, timestamps);
+    const base = completed.length === 1 && tasks.length === 1 ? completed[0].video_id : `gettranscript-${jobId}`;
+    const file = await saveFile(saveTo, `${safeName(base)}${timestamps ? "-timestamps" : ""}.${format}`, body);
+    const words = body.trim() ? body.trim().split(/\s+/).length : 0;
+    parts.push(
+      `Saved to: ${file}\n` +
+        `Size: ${words.toLocaleString("en-US")} words, ${(Buffer.byteLength(body) / 1024).toFixed(1)} KB, format ${format}` +
+        (completed.length > 1 ? `, ${completed.length} transcripts in one file.` : "."),
+    );
+    parts.push(
+      "Preview:\n" + body.slice(0, PREVIEW_CHARS) + (body.length > PREVIEW_CHARS ? "\n[…]" : ""),
+    );
+    parts.push("The full text is in the file; read it from there only if the user needs its content.");
+  } else if (completed.length) {
     let body = await client.download(jobId, format, timestamps);
     if (body.length > MAX_OUTPUT_CHARS) {
       body =
@@ -159,6 +203,34 @@ async function finishJob(jobId: string, format: Format, timestamps: boolean, wai
     parts.push(body);
   }
   return parts.join("\n\n");
+}
+
+async function saveFile(dir: string, name: string, body: string): Promise<string> {
+  let folder = dir.trim();
+  if (folder === "~" || folder.startsWith("~/") || folder.startsWith("~\\")) {
+    folder = path.join(homedir(), folder.slice(1));
+  }
+  folder = path.resolve(homedir(), folder);
+  await mkdir(folder, { recursive: true });
+  const ext = path.extname(name);
+  const stem = name.slice(0, name.length - ext.length);
+  let target = path.join(folder, name);
+  for (let i = 1; await exists(target); i++) target = path.join(folder, `${stem}-${i}${ext}`);
+  await writeFile(target, body, "utf8");
+  return target;
+}
+
+async function exists(p: string) {
+  try {
+    await stat(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function safeName(s: string) {
+  return s.replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80) || "transcript";
 }
 
 function isDone(tasks: TaskStatus[]) {
