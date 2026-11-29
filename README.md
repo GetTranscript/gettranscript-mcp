@@ -30,7 +30,7 @@ claude mcp add gettranscript --env GETTRANSCRIPT_API_KEY=your_key -- npx -y gett
 
 ### Claude Desktop
 
-Open **Settings → Developer → Edit Config** and add this to `claude_desktop_config.json`, then restart Claude Desktop:
+Open `claude_desktop_config.json` (create it if it doesn't exist) — on Windows press Win+R and enter `%APPDATA%\Claude`, on macOS it's in `~/Library/Application Support/Claude/`. Add the block below, save, then fully quit and reopen Claude Desktop:
 
 ```json
 {
