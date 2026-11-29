@@ -1,0 +1,30 @@
+name: Publish to npm
+
+# Run manually from the Actions tab, or automatically when a GitHub Release is published.
+# The first version goes through `npm stage publish` with the NPM_TOKEN secret and has to be
+# approved on npmjs.com. After that, trusted publishing (OIDC) can replace the token.
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: npm install
+      - run: npm run build
+      - run: npm pack --dry-run
+      - run: npm stage publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
