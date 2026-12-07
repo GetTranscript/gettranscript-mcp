@@ -16,11 +16,23 @@ Most YouTube transcript MCP servers fetch a single video from your own IP and br
 1. Sign in at [gettranscript.app](https://gettranscript.app/?utm_source=github&utm_medium=mcp&utm_campaign=gettranscript-mcp) — new accounts get **10 free credits**.
 2. Create a key on the [API keys page](https://gettranscript.app/api-keys?utm_source=github&utm_medium=mcp&utm_campaign=gettranscript-mcp).
 
+## Use it without installing (remote server)
+
+Apps that connect to remote MCP servers by URL can use the hosted GetTranscript server (tested with Claude and OpenAI Codex):
+
+```
+https://gettranscript.app/mcp
+```
+
+Add it as a custom connector and sign in with your GetTranscript account when asked — no API key and no Node.js needed. Developers can send their API key instead (`Authorization: Bearer <key>` or an `x-api-key` header).
+
+The npm package below is for clients that run MCP servers on your computer (Claude Code, Claude Desktop, Cursor, VS Code). It can also save transcripts straight to files (`save_to`).
+
 ## Install
 
 The server runs with `npx` and reads the key from `GETTRANSCRIPT_API_KEY`. It needs **[Node.js](https://nodejs.org) 18 or newer** on your computer (check with `node -v`).
 
-> Using ChatGPT or Claude in the browser? Those apps connect only to remote MCP servers by URL; a hosted GetTranscript endpoint is planned. Until then, use one of the desktop clients below.
+> Using Claude or ChatGPT in the browser or on your phone? Use the [remote server](#use-it-without-installing-remote-server) instead — nothing to install.
 
 ### Claude Code
 
