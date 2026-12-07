@@ -7,7 +7,7 @@ import path from "node:path";
 import { z } from "zod";
 import { ApiError, Format, GetTranscriptClient, TaskStatus } from "./api.js";
 
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 const MAX_OUTPUT_CHARS = 200_000;
 const POLL_MS = Number(process.env.GETTRANSCRIPT_POLL_MS || 3000);
 const PREVIEW_CHARS = 600;
@@ -57,6 +57,8 @@ server.registerTool(
   "get_transcript",
   {
     title: "Get a YouTube transcript",
+    // Spends a credit and can write a file (save_to); never deletes anything.
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     description:
       "Get the transcript (captions) of one YouTube video. Accepts a video URL (watch, youtu.be, " +
       "Shorts, embed) or an 11-character video ID. Uses 1 GetTranscript credit; failed videos are refunded.",
@@ -75,6 +77,7 @@ server.registerTool(
   "get_transcripts",
   {
     title: "Get transcripts for a list of YouTube videos",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     description:
       "Get transcripts for up to 100 YouTube videos in one job — for example videos from different " +
       "channels, a research list or a playlist you already have the links for. Accepts URLs or video IDs. " +
@@ -100,6 +103,8 @@ server.registerTool(
   "get_job",
   {
     title: "Check a transcript job",
+    // No credits; can write a file (save_to).
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       "Check a GetTranscript job created earlier (for example when get_transcripts ran out of wait time). " +
       "Returns the transcripts once the job has finished, otherwise its progress.",
@@ -119,6 +124,7 @@ server.registerTool(
   "list_jobs",
   {
     title: "List recent transcript jobs",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: "List your recent GetTranscript jobs with their status and video counts.",
     inputSchema: {
       page: z.number().int().min(1).default(1),
