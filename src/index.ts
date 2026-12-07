@@ -7,7 +7,7 @@ import path from "node:path";
 import { z } from "zod";
 import { ApiError, Format, GetTranscriptClient, TaskStatus } from "./api.js";
 
-const VERSION = "0.1.3";
+const VERSION = "0.1.4";
 const MAX_OUTPUT_CHARS = 200_000;
 const POLL_MS = Number(process.env.GETTRANSCRIPT_POLL_MS || 3000);
 const PREVIEW_CHARS = 600;
@@ -21,12 +21,18 @@ const client = new GetTranscriptClient(
 const formatSchema = z
   .enum(["txt", "md", "json", "srt", "vtt", "csv"])
   .default("txt")
-  .describe("Output format. txt or md read best for an AI model; json keeps segments with timestamps.");
+  .describe(
+    "Output format. txt: plain text, best for reading or summarizing. md: Markdown with the title and short " +
+      "paragraphs; with timestamps each paragraph starts with a clickable link to that moment on YouTube " +
+      "(good for notes and documents). srt / vtt: subtitle files with timings. json / csv: structured data, " +
+      "json keeps segments with timestamps. If the user wants one of these formats, request it here instead of " +
+      "converting another format yourself.",
+  );
 
 const timestampsSchema = z
   .boolean()
   .default(false)
-  .describe("Include timestamps for every line (default false: clean paragraphs).");
+  .describe("Include timestamps: [mm:ss] in txt, clickable links to that moment on YouTube in md (default false: clean paragraphs).");
 
 const waitSchema = z
   .number()
