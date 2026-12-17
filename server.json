@@ -3,17 +3,17 @@
   "name": "io.github.GetTranscript/gettranscript-mcp",
   "title": "GetTranscript",
   "description": "YouTube transcripts for one video or up to 100 at once, via the GetTranscript API.",
-  "websiteUrl": "https://gettranscript.app/documentation",
+  "websiteUrl": "https://gettranscript.app/youtube-transcript-mcp",
   "repository": {
     "url": "https://github.com/GetTranscript/gettranscript-mcp",
     "source": "github"
   },
-  "version": "0.1.4",
+  "version": "0.1.5",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "gettranscript-mcp",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "transport": {
         "type": "stdio"
       },
@@ -32,6 +32,12 @@
           "format": "string"
         }
       ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gettranscript.app/mcp"
     }
   ]
 }
