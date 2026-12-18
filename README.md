@@ -102,6 +102,24 @@ VS Code asks for your API key when the server starts and stores it securely. Or 
 }
 ```
 
+### Cline
+
+In VS Code, open the Cline panel → **MCP Servers** → **Installed** → **Configure MCP Servers**, and add to `cline_mcp_settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "gettranscript": {
+      "command": "npx",
+      "args": ["-y", "gettranscript-mcp"],
+      "env": { "GETTRANSCRIPT_API_KEY": "your_key" }
+    }
+  }
+}
+```
+
+Or ask Cline to install it: it follows [llms-install.md](llms-install.md).
+
 ## Tools
 
 | Tool | What it does |
