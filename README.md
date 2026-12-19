@@ -4,6 +4,8 @@
 
 Give Claude, Cursor, VS Code and other MCP clients the transcripts of YouTube videos — **one video or up to 100 at once**.
 
+**Setup guide for Claude, ChatGPT, Cursor and other apps: [gettranscript.app/youtube-transcript-mcp](https://gettranscript.app/youtube-transcript-mcp?utm_source=github&utm_medium=mcp&utm_campaign=gettranscript-mcp)**
+
 Most YouTube transcript MCP servers fetch a single video from your own IP and break as soon as YouTube blocks it. This server uses the [GetTranscript API](https://gettranscript.app/documentation?utm_source=github&utm_medium=mcp&utm_campaign=gettranscript-mcp), so requests come from our infrastructure and you can pass a whole list of videos in one call.
 
 - 📄 Transcripts as clean text, Markdown, JSON, SRT, VTT or CSV
