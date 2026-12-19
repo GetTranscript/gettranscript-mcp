@@ -7,7 +7,7 @@ import path from "node:path";
 import { z } from "zod";
 import { ApiError, Format, GetTranscriptClient, TaskStatus } from "./api.js";
 
-const VERSION = "0.1.5";
+const VERSION = "0.1.6";
 const MAX_OUTPUT_CHARS = 200_000;
 const POLL_MS = Number(process.env.GETTRANSCRIPT_POLL_MS || 3000);
 const PREVIEW_CHARS = 600;
